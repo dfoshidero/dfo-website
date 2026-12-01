@@ -1,6 +1,7 @@
 import React from 'react';
 import './Projects.scss';
 
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 
 import { useContent, useUiText } from '../../utils/contentContext';
@@ -12,39 +13,43 @@ function ProjectCard({ project, labels, asListItem = false }) {
 
   const content = (
     <>
-      <a
-        className="project-card-link"
-        href={project.projectUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${project.title}`}
-      >
+      <div className="project-details">
+        <div className="project-title">{project.title}</div>
+        <div className="project-description">{project.description}</div>
+        <div className="project-stack">{labels.stackPrefix}{project.stack}</div>
+      </div>
+      <div className="project-actions">
         {image && (
           <div className="project-image-container">
             <img src={image} alt="" className="project-image" />
           </div>
         )}
-        <div className="project-details">
-          <div className="project-title">{project.title}</div>
-          <div className="project-description">{project.description}</div>
-          <div className="project-stack">{labels.stackPrefix}{project.stack}</div>
-        </div>
-      </a>
-      {project.videoUrl && (
         <a
-          href={project.videoUrl}
+          href={project.projectUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="view-button"
+          aria-label={`${labels.viewButtonLabel || 'View'} ${project.title}`}
         >
-          {labels.demoButtonLabel} <PlayCircleOutlineIcon className="button-icon" />
+          {labels.viewButtonLabel || 'View'} <OpenInNewIcon className="button-icon" />
         </a>
-      )}
+        {project.videoUrl && (
+          <a
+            href={project.videoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="view-button"
+            aria-label={`${labels.demoButtonLabel} for ${project.title}`}
+          >
+            {labels.demoButtonLabel} <PlayCircleOutlineIcon className="button-icon" />
+          </a>
+        )}
+      </div>
       {project.details?.length > 0 && (
         <details className="project-notes">
           <summary>{labels.detailsLabel || 'Project details'}</summary>
           <ul>
-            {project.details.map(detail => <li key={detail}>{detail}</li>)}
+            {project.details.slice(0, 2).map(detail => <li key={detail}>{detail}</li>)}
           </ul>
         </details>
       )}
@@ -69,9 +74,7 @@ export default function ProjectsCard() {
     <div className="projects-container">
       {specialProject && <ProjectCard project={specialProject} labels={labels} />}
 
-      <div className="more-info-text">
-        <span>{labels.hint}</span>
-      </div>
+      {labels.hint && <p className="more-info-text">{labels.hint}</p>}
 
       <ul className="projects-list">
         {otherProjects.map(project => (
