@@ -40,6 +40,14 @@ function ProjectCard({ project, labels, asListItem = false }) {
           {labels.demoButtonLabel} <PlayCircleOutlineIcon className="button-icon" />
         </a>
       )}
+      {project.details?.length > 0 && (
+        <details className="project-notes">
+          <summary>{labels.detailsLabel || 'Project details'}</summary>
+          <ul>
+            {project.details.map(detail => <li key={detail}>{detail}</li>)}
+          </ul>
+        </details>
+      )}
     </>
   );
 

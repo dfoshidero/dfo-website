@@ -97,6 +97,7 @@ export const uiText = defineType({
         text('hint', 'Hint above the list'),
         text('stackPrefix', 'Stack prefix', 'Include the trailing space.'),
         text('demoButtonLabel', 'Demo button'),
+        text('detailsLabel', 'Project details disclosure'),
       ],
     }),
     defineField({

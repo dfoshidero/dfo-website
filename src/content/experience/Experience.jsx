@@ -30,11 +30,15 @@ const portableTextComponents = {
   },
 };
 
-function ExperienceHeading({ role, company, location, className = '' }) {
+function CompanyAndPeriod({ company, period }) {
+  return [company, period].filter(Boolean).join(' · ');
+}
+
+function ExperienceHeading({ role, company, period, location, className = '' }) {
   return (
     <div className={`experience-heading ${className}`.trim()}>
       <p className="experience-heading__role">{role}</p>
-      {company && <p className="experience-heading__company">{company}</p>}
+      {(company || period) && <p className="experience-heading__company"><CompanyAndPeriod company={company} period={period} /></p>}
       {location && <p className="experience-heading__location">{location}</p>}
     </div>
   );
@@ -69,8 +73,8 @@ export default function ExperienceCard() {
             aria-current={exp._id === experience._id ? 'true' : undefined}
           >
             <span className="experience-item-modal__role">{exp.role}</span>
-            {exp.company && (
-              <span className="experience-item-modal__company">{exp.company}</span>
+            {(exp.company || exp.period) && (
+              <span className="experience-item-modal__company"><CompanyAndPeriod company={exp.company} period={exp.period} /></span>
             )}
           </button>
         ))}
@@ -86,6 +90,7 @@ export default function ExperienceCard() {
           <ExperienceHeading
             role={experience.role}
             company={experience.company}
+            period={experience.period}
             location={experience.location}
           />
         </header>
@@ -120,11 +125,13 @@ export default function ExperienceCard() {
               type="button"
               className="experience-item-button"
               onClick={() => handleExperienceClick(exp)}
-              aria-label={`View details for ${ariaLabel}`}
+              aria-label={`View details for ${ariaLabel}${exp.period ? `, ${exp.period}` : ''}`}
             >
             <div className="experience-title">
               <span className="experience-title__role">{exp.role}</span>
-              {exp.company && <span className="experience-title__company">{exp.company}</span>}
+              {(exp.company || exp.period) && (
+                <span className="experience-title__company"><CompanyAndPeriod company={exp.company} period={exp.period} /></span>
+              )}
             </div>
             <div className="experience-shortdesc">{exp.shortDescription}</div>
             <div className="experience-location">{exp.location}</div>

@@ -21,6 +21,12 @@ export const experience = defineType({
       description: 'Optional. Shown under the role on the card.',
     }),
     defineField({
+      name: 'period',
+      title: 'Employment dates',
+      type: 'string',
+      description: 'Shown alongside the company, e.g. Oct 2026 – present.',
+    }),
+    defineField({
       name: 'location',
       title: 'Location',
       type: 'string',
