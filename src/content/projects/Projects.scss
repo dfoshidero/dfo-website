@@ -15,14 +15,9 @@
         align-items: center;
         padding: 10px;
         margin: 10px;
-        transition: background-color 0.2s;
         border-radius: 10px;
         width: calc(100% - 20px);
         list-style-type: none;
-
-        &:hover:not(:has(.view-button:hover)) {
-            background-color: var(--accent-soft);
-        }
 
         .project-actions {
             grid-column: 1;
@@ -40,7 +35,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-bottom: 0;
+            margin-bottom: 0.375rem;
         }
 
         .project-image {
@@ -50,16 +45,6 @@
             object-fit: contain;
             filter: drop-shadow(0 4px 3px var(--icon-shadow))
                     drop-shadow(0 1px 1px var(--icon-shadow-strong));
-            transition: filter 0.25s ease, transform 0.25s ease;
-            // No will-change here: it applied to every project icon for the
-            // life of the page, holding a compositing layer each for a hover
-            // effect that only ever runs on one icon at a time.
-        }
-
-        &:hover .project-image {
-            filter: drop-shadow(0 8px 5px var(--icon-shadow))
-                    drop-shadow(0 3px 2px var(--icon-shadow-strong));
-            transform: translateY(-2px);
         }
 
         .view-button {

@@ -11,6 +11,8 @@ function ProjectCard({ project, labels, asListItem = false }) {
   const wrapperClass = asListItem ? 'project-item' : 'special-project-item';
   const image = imageUrl(project.image, 320);
 
+  const viewUrl = project.projectUrl || project.videoUrl;
+
   const content = (
     <>
       <div className="project-details">
@@ -24,16 +26,18 @@ function ProjectCard({ project, labels, asListItem = false }) {
             <img src={image} alt="" className="project-image" />
           </div>
         )}
-        <a
-          href={project.projectUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="view-button"
-          aria-label={`${labels.viewButtonLabel || 'View'} ${project.title}`}
-        >
-          {labels.viewButtonLabel || 'View'} <OpenInNewIcon className="button-icon" />
-        </a>
-        {project.videoUrl && (
+        {viewUrl && (
+          <a
+            href={viewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="view-button"
+            aria-label={`${labels.viewButtonLabel || 'View'} ${project.title}`}
+          >
+            {labels.viewButtonLabel || 'View'} <OpenInNewIcon className="button-icon" />
+          </a>
+        )}
+        {project.videoUrl && project.videoUrl !== viewUrl && (
           <a
             href={project.videoUrl}
             target="_blank"
