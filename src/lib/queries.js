@@ -16,11 +16,11 @@ export const CONTENT_QUERY = `{
     education, skills, contact, portfolio, inquiryForm, meta
   },
   "projects": *[_type == "project"] | order(orderRank) {
-    _id, title, description, stack, projectUrl, videoUrl, featured,
+    _id, title, description, details, stack, projectUrl, videoUrl, featured,
     "image": image${ASSET}
   },
   "experiences": *[_type == "experience"] | order(orderRank) {
-    _id, role, company, location, shortDescription, longDescription, skills,
+    _id, role, company, period, location, shortDescription, longDescription, skills,
     "logo": logo${ASSET}
   },
   "educations": *[_type == "education"] | order(orderRank) {

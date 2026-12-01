@@ -100,6 +100,25 @@
             grid-column: 1 / -1;
         }
 
+        .project-notes {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+            font-size: $standard-font-size;
+            line-height: 1.5;
+
+            summary {
+                width: fit-content;
+                cursor: pointer;
+                color: var(--text-primary);
+                padding: 0.2rem 0;
+            }
+
+            ul { padding-inline-start: 1.25rem; }
+            li + li { margin-top: 0.45rem; }
+        }
+
         .project-details {
             grid-column: 2;
             grid-row: 1 / span 2;

@@ -21,6 +21,14 @@ export const project = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'details',
+      title: 'Project details',
+      type: 'array',
+      of: [{type: 'string'}],
+      description: 'Implementation, evidence and results shown below the overview.',
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({
       name: 'stack',
       title: 'Stack',
       type: 'string',
