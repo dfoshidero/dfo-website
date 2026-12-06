@@ -80,10 +80,9 @@ Portfolio images are synced from Instagram into `public/portfolio/` instead of b
 
 ### How it works
 
-1. A GitHub Action (`.github/workflows/sync-instagram.yml`) runs daily at 06:00 UTC.
-2. It refreshes the Instagram access token and saves it back to GitHub Secrets.
-3. It downloads images to `public/portfolio/images/` and writes metadata to `public/portfolio/images.json`.
-4. Changes are committed and pushed; Render redeploys automatically.
+1. **Sync Instagram Portfolio** runs every two hours and on pushes to `main`. It uses the stored token to download photos to `public/portfolio/images/` and write metadata to `public/portfolio/images.json`.
+2. The workflow commits and pushes changes, triggering a Render redeploy.
+3. **Refresh Instagram Token** runs on Mondays at 03:17 UTC. It renews the long-lived Instagram token and saves it to the repository's Actions secrets.
 
 ### Manual sync
 
@@ -95,7 +94,7 @@ Go to **Actions → Sync Instagram Portfolio → Run workflow** to sync immediat
 INSTAGRAM_ACCESS_TOKEN=your_token npm run sync-instagram
 ```
 
-Optional: set `GH_PAT` to persist a refreshed token back to GitHub Secrets (same as CI).
+If the token expires or Instagram revokes it, generate a new long-lived token, update the repository's `INSTAGRAM_ACCESS_TOKEN` Actions secret, and run the manual sync.
 
 ### Required GitHub Secrets
 
