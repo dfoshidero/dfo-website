@@ -24,6 +24,18 @@ function getAccessToken() {
   return token;
 }
 
+async function instagramError(action, response) {
+  const body = await response.json().catch(() => null);
+  const error = body?.error;
+  const details = [`HTTP ${response.status}`];
+  if (Number.isInteger(error?.code)) details.push(`Meta code ${error.code}`);
+  if (Number.isInteger(error?.error_subcode)) details.push(`subcode ${error.error_subcode}`);
+  const hint = error?.code === 190
+    ? ' Check the Instagram token and replace the Actions secret if the token has expired or been revoked.'
+    : '';
+  return new Error(`Failed to ${action} (${details.join(', ')}).${hint}`);
+}
+
 async function refreshLongLivedToken(accessToken) {
   const url = new URL('https://graph.instagram.com/refresh_access_token');
   url.searchParams.set('grant_type', 'ig_refresh_token');
@@ -31,7 +43,7 @@ async function refreshLongLivedToken(accessToken) {
 
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to refresh Instagram token: ${response.status}`);
+    throw await instagramError('refresh Instagram token', response);
   }
 
   const data = await response.json();
@@ -42,13 +54,13 @@ async function refreshLongLivedToken(accessToken) {
   return data.access_token;
 }
 
-function updateTokenInGitHubSecret(token) {
+async function refreshTokenSecret() {
   const ghPat = process.env.GH_PAT;
   if (!ghPat) {
-    console.log('GH_PAT not set; skipping GitHub secret update');
-    return;
+    throw new Error('GH_PAT is required to save the refreshed Instagram token');
   }
 
+  const token = await refreshLongLivedToken(getAccessToken());
   try {
     execSync('gh secret set INSTAGRAM_ACCESS_TOKEN', {
       input: token,
@@ -68,7 +80,7 @@ async function fetchInstagramData(accessToken) {
   while (nextPage) {
     const response = await fetch(nextPage);
     if (!response.ok) {
-      throw new Error(`Failed to fetch Instagram media: ${response.status}`);
+      throw await instagramError('fetch Instagram media', response);
     }
 
     const payload = await response.json();
@@ -151,14 +163,10 @@ function removeStaleImages(currentFilenames) {
   }
 }
 
-async function main() {
+async function syncPortfolio() {
   fs.mkdirSync(IMAGES_DIR, { recursive: true });
 
-  let accessToken = getAccessToken();
-  accessToken = await refreshLongLivedToken(accessToken);
-  updateTokenInGitHubSecret(accessToken);
-
-  const instagramImages = await fetchInstagramData(accessToken);
+  const instagramImages = await fetchInstagramData(getAccessToken());
   console.log(`Fetched ${instagramImages.length} images from Instagram`);
 
   const manifest = [];
@@ -177,7 +185,9 @@ async function main() {
   console.log(`Wrote ${manifest.length} entries to ${MANIFEST_PATH}`);
 }
 
-main().catch((error) => {
-  console.error('Instagram sync failed:', error.message);
+const refreshOnly = process.argv[2] === '--refresh-token';
+const run = refreshOnly ? refreshTokenSecret : syncPortfolio;
+run().catch((error) => {
+  console.error(refreshOnly ? 'Instagram token refresh failed:' : 'Instagram sync failed:', error.message);
   process.exit(1);
 });
